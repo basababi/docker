@@ -12,9 +12,6 @@
       detailsHeading: 'Алхмын дэлгэрэнгүй',
       eventsHeading: 'Үйл явдлын бүртгэл',
       whyHeading: 'Яагаад чухал вэ?',
-      examHeading: 'Шалгалтын асуулт',
-      examShow: 'Хариултыг харах',
-      examHide: 'Хариултыг нуух',
       terminalHeading: 'Терминал гаралт',
       btnPrev: 'Өмнөх',
       btnPlay: 'Тоглуулах',
@@ -56,9 +53,6 @@
       detailsHeading: 'Step Details',
       eventsHeading: 'Event Log',
       whyHeading: 'Why It Matters',
-      examHeading: 'Exam Check',
-      examShow: 'Show Answer',
-      examHide: 'Hide Answer',
       terminalHeading: 'Terminal Output',
       btnPrev: 'Prev',
       btnPlay: 'Play',
@@ -190,16 +184,6 @@
             mn: 'docker run = pull (хэрэгтэй бол) + create + start. CLI өөрөө container ажиллуулдаггүй тул DOCKER_HOST-оор алсын сервер дээрх dockerd-ийг ч удирдаж болдог.',
             en: 'docker run = pull (if missing) + create + start. Because the CLI does not run containers itself, pointing DOCKER_HOST to a remote daemon works identically.'
           },
-          examQuestion: {
-            question: {
-              mn: 'docker CLI болон dockerd хоорондоо анхдагчаар ямар сувгаар харилцдаг вэ?',
-              en: 'What default transport channel connects the docker CLI and dockerd?'
-            },
-            answer: {
-              mn: '/var/run/docker.sock Unix domain socket-оор HTTP REST API ашиглан харилцана.',
-              en: 'HTTP REST API over the /var/run/docker.sock Unix domain socket.'
-            }
-          },
           activeNodes: ['cli', 'dockerd'],
           nodeStates: { cli: 'active', dockerd: 'active' },
           packet: {
@@ -247,16 +231,6 @@
             mn: 'Хэрэв image локал дээр өмнө нь татагдсан байсан бол сүлжээний сааталгүй шууд container үүсгэлт рүү ордог.',
             en: 'When an image is already cached locally, Docker skips the registry pull completely and starts the container in milliseconds.'
           },
-          examQuestion: {
-            question: {
-              mn: 'Локал дээр image байхгүй үед docker run алдаа заагаад зогсох уу?',
-              en: 'Does docker run fail and exit if the image is not present locally?'
-            },
-            answer: {
-              mn: 'Үгүй. dockerd локал дээр байхгүйг мэдэгдээд автоматаар registry-ээс image pull хийнэ.',
-              en: 'No. dockerd prints "Unable to find image locally" and automatically pulls it from the registry.'
-            }
-          },
           activeNodes: ['dockerd', 'volume'],
           nodeStates: { dockerd: 'active', volume: 'warn' },
           packet: {
@@ -301,16 +275,6 @@
           whyItMatters: {
             mn: 'Image нь нэг цул файл биш, олон жижиг layer-ийн багц. Ижил суурь layer-тай өөр image татахад давхардсан хэсгийг дахин татдаггүй.',
             en: 'Images are layered, not monolithic blobs. Another image sharing the same base layers reuses them without re-downloading.'
-          },
-          examQuestion: {
-            question: {
-              mn: 'Энэ lab-д nginx:alpine image нийт хэдэн layer, хэдэн MB контентоор татагдсан бэ?',
-              en: 'In this lab trace, how many layers and total content size were pulled for nginx:alpine?'
-            },
-            answer: {
-              mn: 'Нийт 7 layer, 29.7 MB контент хэмжээтэй татагдсан.',
-              en: '7 layers totaling 29.7 MB of content size.'
-            }
           },
           activeNodes: ['registry', 'dockerd'],
           nodeStates: { registry: 'pull', dockerd: 'pull' },
@@ -377,16 +341,6 @@
             mn: 'Read-only давхаргуудыг олон container дундаа хуваалцаж чаддаг тул 10 ширхэг nginx container асаасан ч 103 MB нь 10 дахин үржигдэхгүй.',
             en: 'Because lower layers are immutable and shared, running 10 nginx containers does not duplicate the 103 MB base files 10 times.'
           },
-          examQuestion: {
-            question: {
-              mn: 'Container дотор файл шинээр үүсгэхэд image-ийн үндсэн layer өөрчлөгдөх үү?',
-              en: 'When a file is written inside a container, does it modify the image read-only layers?'
-            },
-            answer: {
-              mn: 'Үгүй. Өөрчлөлт зөвхөн container-ийн дээд талын read-write (upperdir) давхаргад бичигдэнэ.',
-              en: 'No. Writes go only to the container writable upperdir via copy-on-write.'
-            }
-          },
           activeNodes: ['dockerd', 'volume'],
           nodeStates: { dockerd: 'pull', volume: 'pull' },
           packet: {
@@ -432,16 +386,6 @@
           whyItMatters: {
             mn: 'Container бол тусдаа OS эсвэл VM биш — хостын цөмийг хуваалцаж, namespace ба cgroup-оор тусгаарлагдсан энгийн Linux процесс юм.',
             en: 'A container is not a virtual machine; it is an isolated host Linux process guarded by kernel namespaces and cgroups.'
-          },
-          examQuestion: {
-            question: {
-              mn: 'namespace болон cgroup хоёрын үүргийн ялгаа юу вэ?',
-              en: 'What is the difference between Linux namespaces and cgroups?'
-            },
-            answer: {
-              mn: 'namespace нь юу харж чадахыг (процесс, сүлжээ, файл) тусгаарлана; cgroup нь хэдий хэмжээний нөөц (CPU, RAM) ашиглахыг хязгаарлана.',
-              en: 'Namespaces isolate what a process can see; cgroups limit how much CPU, memory, and I/O it can use.'
-            }
           },
           activeNodes: ['dockerd', 'runtime', 'container'],
           nodeStates: { dockerd: 'active', runtime: 'active', container: 'active' },
@@ -503,16 +447,6 @@
             mn: '-p 8080:80 заагаагүй бол nginx container дотроо 80 дээр ажилласан ч гаднаас болон хостоос localhost:8080-аар холбогдох боломжгүй.',
             en: 'Without -p 8080:80, nginx listens only inside its isolated namespace and is unreachable from host ports.'
           },
-          examQuestion: {
-            question: {
-              mn: '-p 8080:80 дээр аль нь хостын порт, аль нь container-ийн порт вэ?',
-              en: 'In -p 8080:80, which port belongs to the host and which belongs to the container?'
-            },
-            answer: {
-              mn: '8080 нь хостын порт, 80 нь container доторх порт (HOST:CONTAINER дарааллаар бичигдэнэ).',
-              en: '8080 is the host port and 80 is the container port (HOST:CONTAINER).'
-            }
-          },
           activeNodes: ['dockerd', 'network', 'container'],
           nodeStates: { dockerd: 'active', network: 'active', container: 'active' },
           packet: {
@@ -558,16 +492,6 @@
           whyItMatters: {
             mn: '-d (detached) туг нь терминалыг чөлөөлж үйлчилгээг background-д үлдээдэг; дараа нь docker ps болон docker logs web ашиглан шалгаж болно.',
             en: 'Detached mode (-d) frees your terminal while keeping the container alive in the background; check it anytime with docker ps or docker logs web.'
-          },
-          examQuestion: {
-            question: {
-              mn: 'docker run-д -d туг бичихгүй бол терминал ямар төлөвт орох вэ?',
-              en: 'What happens to your terminal if you omit -d when running docker run?'
-            },
-            answer: {
-              mn: 'CLI container-ийн гаралттай (foreground) холбогдож, container зогсох хүртэл терминал чөлөөлөгдөхгүй.',
-              en: 'The CLI attaches to stdout/stderr in foreground mode and blocks until the container exits.'
-            }
           },
           activeNodes: ['cli', 'dockerd', 'network', 'container'],
           nodeStates: { cli: 'data', dockerd: 'data', network: 'data', container: 'data' },

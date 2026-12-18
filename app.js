@@ -18,7 +18,6 @@
     theme: 'auto', // 'auto' | 'dark' | 'light'
     speed: 1,
     isPlaying: false,
-    examRevealed: false,
     layoutMode: 'wide',
     compactWide: false,
     reducedMotion: false
@@ -94,11 +93,6 @@
     els.detailBody = document.getElementById('detail-body');
     els.whyHeading = document.getElementById('why-heading');
     els.detailWhy = document.getElementById('detail-why');
-    els.examHeading = document.getElementById('exam-heading');
-    els.detailExamQ = document.getElementById('detail-exam-q');
-    els.examToggleBtn = document.getElementById('exam-toggle-btn');
-    els.examToggleLabel = document.getElementById('exam-toggle-label');
-    els.detailExamA = document.getElementById('detail-exam-a');
     els.terminalHeading = document.getElementById('terminal-heading');
     els.detailTerminal = document.getElementById('detail-terminal');
 
@@ -349,7 +343,6 @@
     els.detailsHeading.textContent = ui.detailsHeading;
     els.eventsHeading.textContent = ui.eventsHeading;
     els.whyHeading.textContent = ui.whyHeading;
-    els.examHeading.textContent = ui.examHeading;
     els.terminalHeading.textContent = ui.terminalHeading;
 
     els.legendApiText.textContent = ui.legendApi;
@@ -433,13 +426,6 @@
     els.detailSummary.textContent = t(step.summary);
     els.detailBody.textContent = t(step.detail);
     els.detailWhy.textContent = t(step.whyItMatters);
-
-    els.detailExamQ.textContent = t(step.examQuestion.question);
-    els.detailExamA.textContent = t(step.examQuestion.answer);
-    els.detailExamA.hidden = !state.examRevealed;
-    els.examToggleBtn.setAttribute('aria-expanded', String(state.examRevealed));
-    els.examToggleLabel.textContent = state.examRevealed ? ui.examHide : ui.examShow;
-
     els.detailTerminal.textContent = step.terminal || '';
   }
 
@@ -1147,7 +1133,6 @@
     }
 
     state.stepIndex = clamped;
-    state.examRevealed = false;
     syncLocationHash();
     renderAll(true);
   }
@@ -1157,7 +1142,6 @@
     state.isPlaying = false;
     state.lessonIndex = clamp(lessonIdx, 0, DATA.LESSONS.length - 1);
     state.stepIndex = clamp(stepIdx || 0, 0, currentLesson().steps.length - 1);
-    state.examRevealed = false;
     syncLocationHash();
     renderAll(true);
   }
@@ -1173,7 +1157,6 @@
 
     if (state.stepIndex >= lesson.steps.length - 1) {
       state.stepIndex = 0;
-      state.examRevealed = false;
       syncLocationHash();
     }
 
@@ -1185,7 +1168,6 @@
     stopAnimations();
     state.isPlaying = false;
     state.stepIndex = 0;
-    state.examRevealed = false;
     syncLocationHash();
     renderAll(true);
   }
@@ -1234,14 +1216,6 @@
       });
     });
 
-    els.examToggleBtn.addEventListener('click', function () {
-      state.examRevealed = !state.examRevealed;
-      var ui = DATA.UI[state.lang];
-      els.detailExamA.hidden = !state.examRevealed;
-      els.examToggleBtn.setAttribute('aria-expanded', String(state.examRevealed));
-      els.examToggleLabel.textContent = state.examRevealed ? ui.examHide : ui.examShow;
-    });
-
     // Keyboard shortcuts on desktop: Space = play/pause, Left/Right = prev/next, R = reset
     global.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1269,7 +1243,6 @@
     global.addEventListener('hashchange', function () {
       stopAnimations();
       state.isPlaying = false;
-      state.examRevealed = false;
       applyHashFromLocation();
       renderAll(true);
     });
