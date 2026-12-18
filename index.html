@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080E1A" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Docker Explorer — Интерактив тайлбар</title>
+  <meta
+    name="description"
+    content="Docker command ажиллахад CLI, dockerd, registry, containerd/runc, container, volume болон network хооронд юу болдгийг алхам алхмаар харуулдаг интерактив хөтөч."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Docker Explorer — Interactive Container Runtime Explainer" />
+  <meta
+    property="og:description"
+    content="Watch what happens inside Docker step by step: CLI, dockerd, registry, overlay2, containerd/runc, container, and bridge networking."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080E1A'/%3E%3Crect x='10' y='16' width='44' height='32' rx='6' fill='none' stroke='%232496ED' stroke-width='4'/%3E%3Crect x='18' y='24' width='11' height='16' rx='2' fill='%2322D3EE'/%3E%3Crect x='35' y='24' width='11' height='16' rx='2' fill='%232496ED'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="lessons.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-diagram" id="skip-link">Гол хэсэг рүү алгасах</a>
+
+  <div class="app-shell">
+    <header class="top-bar" role="banner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+            <rect x="2" y="4" width="24" height="20" rx="5" stroke="currentColor" stroke-width="2" />
+            <rect x="6.5" y="9" width="6" height="10" rx="1.5" fill="var(--cyan)" />
+            <rect x="15.5" y="9" width="6" height="10" rx="1.5" fill="var(--accent)" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-title">Docker Explorer</h1>
+          <span class="brand-subtitle" id="brand-subtitle">Container Runtime Visualizer</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="lesson-dropdown-wrap">
+          <label for="lesson-select" class="sr-only" id="lesson-select-label">Хичээл сонгох</label>
+          <select id="lesson-select" class="lesson-select" aria-labelledby="lesson-select-label"></select>
+        </div>
+
+        <button
+          type="button"
+          id="lang-toggle"
+          class="btn-pill"
+          aria-label="Хэл солих / Switch language"
+          title="EN / MN"
+        >
+          <span class="btn-label" id="lang-label">MN</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn-pill btn-icon-only"
+          aria-label="Өнгөний горим солих / Toggle theme"
+          title="Dark / Light"
+        >
+          <span class="theme-icon" id="theme-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel sidebar-panel" aria-labelledby="sidebar-heading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="sidebar-heading">Хичээл ба алхмууд</h2>
+          <span class="progress-badge" id="step-progress-badge">1 / 7</span>
+        </div>
+        <div id="lesson-nav-list" class="lesson-nav-list"></div>
+      </aside>
+
+      <section class="panel command-banner" aria-label="Идэвхтэй command">
+        <div class="command-meta">
+          <span class="command-tag" id="command-tag">COMMAND</span>
+          <span class="lesson-title-inline" id="lesson-title-inline"></span>
+        </div>
+        <code class="command-code" id="command-code"></code>
+      </section>
+
+      <main class="panel diagram-card" id="main-diagram" tabindex="-1" aria-labelledby="diagram-heading">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading-wrap">
+            <h2 class="panel-title" id="diagram-heading">Архитектурын урсгал</h2>
+            <span class="layout-pill" id="layout-mode-badge">WIDE</span>
+          </div>
+          <div class="legend" aria-label="Төрлүүдийн тайлбар">
+            <span class="legend-item legend-api"><span class="legend-dot" aria-hidden="true"></span><span id="legend-api-text">API</span></span>
+            <span class="legend-item legend-pull"><span class="legend-dot" aria-hidden="true"></span><span id="legend-pull-text">Layer / Pull</span></span>
+            <span class="legend-item legend-data"><span class="legend-dot" aria-hidden="true"></span><span id="legend-data-text">Traffic</span></span>
+            <span class="legend-item legend-error"><span class="legend-dot" aria-hidden="true"></span><span id="legend-error-text">Error</span></span>
+          </div>
+        </div>
+
+        <div class="diagram-canvas-wrap" id="diagram-wrap">
+          <svg
+            id="diagram-svg"
+            class="diagram-svg"
+            role="img"
+            aria-labelledby="diagram-svg-title"
+          >
+            <title id="diagram-svg-title">Docker компонентүүдийн харилцан үйлчлэлийн схем</title>
+            <defs></defs>
+            <g id="diagram-links"></g>
+            <g id="diagram-nodes"></g>
+          </svg>
+          <div id="packet-layer" class="packet-layer" aria-hidden="true">
+            <div id="packet-pill" class="packet-pill" hidden>
+              <span class="packet-icon" id="packet-icon"></span>
+              <span class="packet-text" id="packet-text"></span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <section class="panel control-bar" aria-label="Тоглуулах удирдлага">
+        <div class="control-group-primary">
+          <button type="button" id="btn-prev" class="ctrl-btn" aria-label="Өмнөх алхам">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span class="ctrl-text" id="label-prev">Өмнөх</span>
+          </button>
+
+          <button type="button" id="btn-play" class="ctrl-btn ctrl-btn-primary" aria-label="Тоглуулах эсвэл түр зогсоох">
+            <span class="ctrl-icon" id="icon-play" aria-hidden="true"></span>
+            <span class="ctrl-text" id="label-play">Тоглуулах</span>
+          </button>
+
+          <button type="button" id="btn-next" class="ctrl-btn" aria-label="Дараагийн алхам">
+            <span class="ctrl-text" id="label-next">Дараах</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-reset" class="ctrl-btn" aria-label="Эхнээс нь эхлүүлэх">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+            <span class="ctrl-text ctrl-text-reset" id="label-reset">Эхлэх</span>
+          </button>
+        </div>
+
+        <div class="speed-group" role="group" aria-label="Хурд сонгох">
+          <button type="button" class="speed-btn" data-speed="0.5">0.5x</button>
+          <button type="button" class="speed-btn is-active" data-speed="1">1x</button>
+          <button type="button" class="speed-btn" data-speed="2">2x</button>
+        </div>
+
+        <div class="kbd-hints" aria-hidden="true" id="kbd-hints">
+          <span><kbd>Space</kbd> Play</span>
+          <span><kbd>←</kbd><kbd>→</kbd> Step</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+      </section>
+
+      <aside class="panel details-panel" aria-labelledby="details-heading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="details-heading">Алхмын дэлгэрэнгүй</h2>
+          <span class="step-badge" id="step-badge">1 / 7</span>
+        </div>
+
+        <div class="step-live-region" aria-live="polite" aria-atomic="true">
+          <div class="step-status-row">
+            <span class="packet-kind-badge" id="detail-kind-badge">API</span>
+            <span class="step-route" id="detail-route">CLI → dockerd</span>
+          </div>
+          <h3 class="step-title" id="detail-title"></h3>
+          <p class="step-summary" id="detail-summary"></p>
+          <p class="step-detail-body" id="detail-body"></p>
+        </div>
+
+        <div class="insight-card insight-why">
+          <div class="insight-label">
+            <span class="insight-icon" aria-hidden="true">!</span>
+            <span id="why-heading">Яагаад чухал вэ?</span>
+          </div>
+          <p class="insight-text" id="detail-why"></p>
+        </div>
+
+        <div class="insight-card insight-exam">
+          <div class="insight-label">
+            <span class="insight-icon" aria-hidden="true">?</span>
+            <span id="exam-heading">Шалгалтын асуулт</span>
+          </div>
+          <p class="insight-text" id="detail-exam-q"></p>
+          <button type="button" class="exam-toggle-btn" id="exam-toggle-btn" aria-expanded="false">
+            <span id="exam-toggle-label">Хариултыг харах</span>
+          </button>
+          <p class="exam-answer" id="detail-exam-a" hidden></p>
+        </div>
+
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <span class="terminal-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="terminal-title" id="terminal-heading">Терминал гаралт</span>
+          </div>
+          <pre class="terminal-pre"><code id="detail-terminal"></code></pre>
+        </div>
+      </aside>
+
+      <section class="panel events-panel" aria-labelledby="events-heading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="events-heading">Үйл явдлын бүртгэл</h2>
+          <span class="events-count" id="events-count">0 events</span>
+        </div>
+        <div class="table-scroll">
+          <table class="events-table" aria-describedby="events-heading">
+            <thead>
+              <tr>
+                <th scope="col" id="th-no">No.</th>
+                <th scope="col" id="th-time">Time</th>
+                <th scope="col" data-col="route" id="th-route">Route</th>
+                <th scope="col" id="th-source">Source</th>
+                <th scope="col" id="th-dest">Destination</th>
+                <th scope="col" id="th-comp">Component</th>
+                <th scope="col" id="th-info">Info</th>
+                <th scope="col" id="th-size">Size</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
