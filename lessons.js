@@ -19,7 +19,6 @@
       labelSimple: 'Энгийнээр',
       labelAnalogy: 'Зүйрлэл',
       labelHappening: 'Юу болж байна',
-      labelSay: 'Хэлэх өгүүлбэр',
       techCollapseTitle: 'Техникийн дэлгэрэнгүй',
       simpleCollapseTitle: 'Энгийн тайлбар',
       analogyNote: 'Зүйрлэл нь ойлгоход туслах төдий, яг ижил биш.',
@@ -72,7 +71,6 @@
       labelSimple: 'In Short',
       labelAnalogy: 'Analogy',
       labelHappening: 'What Is Happening',
-      labelSay: 'Speaker Script',
       techCollapseTitle: 'Technical Details',
       simpleCollapseTitle: 'Simple Explanation',
       analogyNote: 'This analogy is only an aid to understanding, not an exact match.',
@@ -259,10 +257,6 @@
             mn: 'Хүсэлт илгээгч ба гүйцэтгэгч тусдаа тул Docker-ийг алсаас ч удирдаж болдог.',
             en: 'Because sender and worker are separate, you can control Docker remotely too.'
           },
-          say: {
-            mn: '"docker command бол зөвхөн удирдлага. Жинхэнэ ажлыг dockerd хийдэг."',
-            en: '"The docker command is just the remote control. dockerd does the real work."'
-          },
           summary: {
             mn: 'docker CLI command-ыг задалж, docker.sock-оор dockerd руу API хүсэлт илгээнэ (POST /containers/create).',
             en: 'The docker CLI parses flags and sends an API request over docker.sock to dockerd (POST /containers/create).'
@@ -326,10 +320,6 @@
             mn: 'Image локал дээр байвал татахгүй тул дараагийн удаа container хоромхон зуур асна.',
             en: 'If the image is local, Docker skips downloading and starts the container instantly.'
           },
-          say: {
-            mn: '"Эхлээд өөрийн компьютер дээрх image-ээс хайдаг, байхгүй бол гаднаас татна."',
-            en: '"It checks local images first, and only downloads if missing."'
-          },
           summary: {
             mn: 'dockerd image локал дээр байгаа эсэхийг шалгана. nginx:alpine олдсонгүй.',
             en: 'dockerd checks the local image store. nginx:alpine is not found locally.'
@@ -390,10 +380,6 @@
           simpleWhy: {
             mn: 'Өмнө татсан layer-ийг дахин татдаггүй тул хурдан, диск хэмнэнэ.',
             en: 'Already downloaded layers are reused, saving both time and disk space.'
-          },
-          say: {
-            mn: '"Image бол нэг файл биш, давхаргуудын багц. Аль хэдийн байгаа давхаргыг дахин татдаггүй."',
-            en: '"An image is not one file, it is a stack of layers. Existing layers are never downloaded twice."'
           },
           summary: {
             mn: 'dockerd Docker Hub-аас image-ийн manifest болон layer-уудыг татна (7 layer).',
@@ -476,10 +462,6 @@
             mn: 'Image өөрчлөгддөггүй тул нэг image-ээс олон container хамт асаж болно.',
             en: 'Because the image never changes, many containers can safely share it.'
           },
-          say: {
-            mn: '"Image-ийн давхарга унших зөвхөн, container өөрийн бичигдэх давхаргатай."',
-            en: '"Image layers are read-only; each container gets its own writable top layer."'
-          },
           summary: {
             mn: 'Layer-ууд overlay2 файлын системд read-only давхарга болж байрлана.',
             en: 'Layers are unpacked into the overlay2 filesystem as read-only layers.'
@@ -541,10 +523,6 @@
           simpleWhy: {
             mn: 'Container нь тусдаа компьютер (VM) биш, хостын kernel-ийг хуваалцдаг тул хөнгөн, хурдан.',
             en: 'It shares the host kernel instead of booting a VM, keeping it light and fast.'
-          },
-          say: {
-            mn: '"Container бол жижиг виртуал машин биш, тусгаарласан хүрээлэлд ажиллаж буй нэг процесс."',
-            en: '"A container is not a tiny virtual machine; it is one process inside an isolated boundary."'
           },
           summary: {
             mn: 'dockerd containerd-д даалгана, runc namespace болон cgroup үүсгэж container-ийн процессыг эхлүүлнэ.',
@@ -622,10 +600,6 @@
             mn: 'Port нээхгүй бол container дотор ажиллаж байсан ч гаднаас хандаж болохгүй.',
             en: 'Without opening a port, a running container cannot be reached from outside.'
           },
-          say: {
-            mn: '"Зүүн тал нь хост, баруун тал нь container доторх port."',
-            en: '"Left side is the host port; right side is the port inside the container."'
-          },
           summary: {
             mn: 'Container docker0 bridge сүлжээнд холбогдож IP авна. Хостын 8080 нь container-ийн 80 руу чиглэнэ.',
             en: 'Container joins the docker0 bridge network and gets an IP. Host port 8080 forwards to container port 80.'
@@ -687,10 +661,6 @@
           simpleWhy: {
             mn: 'Container нь доторх үндсэн процесс ажиллаж байх хүртэл амьд, процесс дуусвал container зогсоно.',
             en: 'A container lives as long as its main process runs; when it exits, the container stops.'
-          },
-          say: {
-            mn: '"docker run гэдэг нь татах, үүсгэх, асаах гурвыг нэг дор хийдэг."',
-            en: '"docker run does all three at once: pull, create, and start."'
           },
           summary: {
             mn: 'CLI container ID-г хэвлэнэ. curl localhost:8080 нь nginx-ийн хуудсыг буцаана.',

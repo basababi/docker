@@ -647,16 +647,6 @@
     whyCard.appendChild(whyP);
     frag.appendChild(whyCard);
 
-    // 6. Хэлэх өгүүлбэр
-    var quote = document.createElement('blockquote');
-    quote.className = 'speaker-script';
-    quote.appendChild(makeFieldLabel(ui.labelSay));
-    var sayP = document.createElement('p');
-    sayP.className = 'speaker-script-text';
-    appendTextWithGlossary(sayP, t(step.say));
-    quote.appendChild(sayP);
-    frag.appendChild(quote);
-
     return frag;
   }
 
@@ -744,7 +734,7 @@
     var lesson = currentLesson();
     var step = currentStep();
     var kind = (step.packet && step.packet.kind) || 'api';
-    var hasSimple = Boolean(step.simple && step.analogy && step.happening && step.simpleWhy && step.say);
+    var hasSimple = Boolean(step.simple && step.analogy && step.happening && step.simpleWhy);
 
     renderModeButtons();
 

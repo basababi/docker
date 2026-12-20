@@ -1148,28 +1148,6 @@ select {
   color: var(--text);
 }
 
-.speaker-script {
-  margin: 0;
-  padding: 11px 13px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  border-left: 4px solid var(--accent);
-  background: var(--accent-soft);
-}
-
-.speaker-script .step-field-label {
-  color: var(--accent-text);
-}
-
-.speaker-script-text {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 650;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--text);
-}
-
 .tech-collapse {
   margin: 0 14px;
   border: 1px solid var(--border);
