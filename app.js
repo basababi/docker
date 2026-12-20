@@ -14,6 +14,7 @@
   var state = {
     lessonIndex: 0,
     stepIndex: 0,
+    detailMode: 'simple', // 'simple' | 'tech'
     lang: 'mn',
     theme: 'auto', // 'auto' | 'dark' | 'light'
     speed: 1,
@@ -22,6 +23,25 @@
     compactWide: false,
     reducedMotion: false
   };
+
+  var GLOSSARY_ORDER = [
+    'port mapping',
+    'containerd',
+    'namespace',
+    'overlay2',
+    'registry',
+    'dockerd',
+    'bridge',
+    'cgroup',
+    'image',
+    'layer',
+    'runc'
+  ];
+
+  var GLOSSARY_RE = new RegExp('(' + GLOSSARY_ORDER.join('|') + ')', 'gi');
+  var WORD_CHAR_RE = /[A-Za-z0-9_]/;
+  var activeGlossaryTrigger = null;
+  var lastRenderedDetailKey = '';
 
   var geometry = {
     width: 0,
@@ -86,15 +106,21 @@
 
     els.detailsHeading = document.getElementById('details-heading');
     els.stepBadge = document.getElementById('step-badge');
+    els.modeToggleGroup = document.getElementById('mode-toggle-group');
+    els.modeSimple = document.getElementById('mode-simple');
+    els.modeTech = document.getElementById('mode-tech');
     els.detailKindBadge = document.getElementById('detail-kind-badge');
     els.detailRoute = document.getElementById('detail-route');
     els.detailTitle = document.getElementById('detail-title');
-    els.detailSummary = document.getElementById('detail-summary');
-    els.detailBody = document.getElementById('detail-body');
-    els.whyHeading = document.getElementById('why-heading');
-    els.detailWhy = document.getElementById('detail-why');
-    els.terminalHeading = document.getElementById('terminal-heading');
-    els.detailTerminal = document.getElementById('detail-terminal');
+    els.detailPrimarySlot = document.getElementById('detail-primary-slot');
+    els.detailSecondaryCollapse = document.getElementById('detail-secondary-collapse');
+    els.detailSecondaryLabel = document.getElementById('detail-secondary-label');
+    els.detailSecondarySlot = document.getElementById('detail-secondary-slot');
+    els.analogyNote = document.getElementById('analogy-note');
+    els.glossaryPopover = document.getElementById('glossary-popover');
+    els.glossaryPopoverTerm = document.getElementById('glossary-popover-term');
+    els.glossaryPopoverClose = document.getElementById('glossary-popover-close');
+    els.glossaryPopoverBody = document.getElementById('glossary-popover-body');
 
     els.eventsHeading = document.getElementById('events-heading');
     els.eventsCount = document.getElementById('events-count');
@@ -205,9 +231,28 @@
     var raw = (global.location.hash || '').replace(/^#/, '').trim();
     if (!raw) return;
 
-    var parts = raw.split('/');
+    var qIdx = raw.indexOf('?');
+    var pathPart = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+    var queryPart = qIdx >= 0 ? raw.slice(qIdx + 1) : '';
+
+    var parts = pathPart.split('/');
     var lessonId = parts[0];
     var stepNum = parts.length > 1 ? parseInt(parts[1], 10) : 1;
+
+    var parsedMode = 'simple';
+    if (queryPart) {
+      var pairs = queryPart.split('&');
+      for (var p = 0; p < pairs.length; p++) {
+        var eqIdx = pairs[p].indexOf('=');
+        if (eqIdx === -1) continue;
+        var k = pairs[p].slice(0, eqIdx).trim();
+        var v = decodeURIComponent(pairs[p].slice(eqIdx + 1).trim()).toLowerCase();
+        if (k === 'mode' && (v === 'tech' || v === 'simple')) {
+          parsedMode = v;
+        }
+      }
+    }
+    state.detailMode = parsedMode;
 
     var foundIdx = -1;
     for (var i = 0; i < DATA.LESSONS.length; i++) {
@@ -229,7 +274,8 @@
 
   function syncLocationHash() {
     var lesson = currentLesson();
-    var targetHash = '#' + lesson.id + '/' + (state.stepIndex + 1);
+    var modeSuffix = state.detailMode === 'tech' ? '?mode=tech' : '';
+    var targetHash = '#' + lesson.id + '/' + (state.stepIndex + 1) + modeSuffix;
     if (global.location.hash !== targetHash) {
       if (global.history && typeof global.history.replaceState === 'function') {
         try {
@@ -342,8 +388,11 @@
     els.diagramHeading.textContent = ui.diagramHeading;
     els.detailsHeading.textContent = ui.detailsHeading;
     els.eventsHeading.textContent = ui.eventsHeading;
-    els.whyHeading.textContent = ui.whyHeading;
-    els.terminalHeading.textContent = ui.terminalHeading;
+    els.modeToggleGroup.setAttribute('aria-label', ui.modeGroupLabel);
+    els.modeSimple.textContent = ui.modeSimple;
+    els.modeTech.textContent = ui.modeTech;
+    els.analogyNote.textContent = ui.analogyNote;
+    els.glossaryPopoverClose.setAttribute('aria-label', ui.glossaryCloseLabel);
 
     els.legendApiText.textContent = ui.legendApi;
     els.legendPullText.textContent = ui.legendPull;
@@ -402,11 +451,302 @@
     return '→';
   }
 
+  function closeGlossaryPopover(restoreFocus) {
+    var prevTrigger = activeGlossaryTrigger;
+    activeGlossaryTrigger = null;
+
+    if (els.glossaryPopover) {
+      els.glossaryPopover.hidden = true;
+    }
+    if (prevTrigger) {
+      prevTrigger.classList.remove('is-open');
+      prevTrigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && document.body.contains(prevTrigger)) {
+        prevTrigger.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function positionGlossaryPopover() {
+    if (!activeGlossaryTrigger || !els.glossaryPopover || els.glossaryPopover.hidden) return;
+    if (!document.body.contains(activeGlossaryTrigger)) {
+      closeGlossaryPopover(false);
+      return;
+    }
+
+    var rect = activeGlossaryTrigger.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      closeGlossaryPopover(false);
+      return;
+    }
+    if (rect.bottom < 0 || rect.top > global.innerHeight) {
+      closeGlossaryPopover(false);
+      return;
+    }
+
+    var popW = els.glossaryPopover.offsetWidth || 280;
+    var popH = els.glossaryPopover.offsetHeight || 110;
+    var margin = 12;
+    var gap = 8;
+
+    var left = rect.left + rect.width / 2 - popW / 2;
+    left = clamp(left, margin, Math.max(margin, global.innerWidth - popW - margin));
+
+    var top = rect.bottom + gap;
+    if (top + popH > global.innerHeight - margin && rect.top - gap - popH >= margin) {
+      top = rect.top - gap - popH;
+    } else {
+      top = clamp(top, margin, Math.max(margin, global.innerHeight - popH - margin));
+    }
+
+    els.glossaryPopover.style.left = Math.round(left) + 'px';
+    els.glossaryPopover.style.top = Math.round(top) + 'px';
+  }
+
+  function openGlossaryPopover(termKey, triggerBtn) {
+    if (!DATA.GLOSSARY || !DATA.GLOSSARY[termKey]) return;
+
+    if (activeGlossaryTrigger === triggerBtn && !els.glossaryPopover.hidden) {
+      closeGlossaryPopover(true);
+      return;
+    }
+
+    if (activeGlossaryTrigger) {
+      activeGlossaryTrigger.classList.remove('is-open');
+      activeGlossaryTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    activeGlossaryTrigger = triggerBtn;
+    triggerBtn.classList.add('is-open');
+    triggerBtn.setAttribute('aria-expanded', 'true');
+
+    var ui = DATA.UI[state.lang];
+    els.glossaryPopoverTerm.textContent = termKey;
+    els.glossaryPopoverBody.textContent = t(DATA.GLOSSARY[termKey]);
+    els.glossaryPopoverClose.setAttribute('aria-label', ui.glossaryCloseLabel);
+    els.glossaryPopover.hidden = false;
+
+    positionGlossaryPopover();
+    els.glossaryPopover.focus({ preventScroll: true });
+  }
+
+  function appendTextWithGlossary(container, text) {
+    if (!text) return;
+    if (!DATA.GLOSSARY) {
+      container.appendChild(document.createTextNode(text));
+      return;
+    }
+
+    GLOSSARY_RE.lastIndex = 0;
+    var lastIdx = 0;
+    var match;
+    while ((match = GLOSSARY_RE.exec(text)) !== null) {
+      var start = match.index;
+      var matchedText = match[0];
+      var end = start + matchedText.length;
+
+      var prevCh = start > 0 ? text.charAt(start - 1) : '';
+      var nextCh = end < text.length ? text.charAt(end) : '';
+      if (WORD_CHAR_RE.test(prevCh) || WORD_CHAR_RE.test(nextCh)) {
+        continue;
+      }
+
+      if (start > lastIdx) {
+        container.appendChild(document.createTextNode(text.slice(lastIdx, start)));
+      }
+
+      var termKey = matchedText.toLowerCase();
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'glossary-term';
+      btn.setAttribute('data-term', termKey);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-controls', 'glossary-popover');
+      btn.textContent = matchedText;
+
+      var rest = text.slice(end);
+      var suffixMatch = rest.match(/^-[A-Za-z0-9\u0400-\u04FF]+/);
+      if (suffixMatch) {
+        var wrap = document.createElement('span');
+        wrap.className = 'glossary-nw';
+        wrap.appendChild(btn);
+        wrap.appendChild(document.createTextNode(suffixMatch[0]));
+        container.appendChild(wrap);
+        end += suffixMatch[0].length;
+        GLOSSARY_RE.lastIndex = end;
+      } else {
+        container.appendChild(btn);
+      }
+
+      lastIdx = end;
+    }
+
+    if (lastIdx < text.length) {
+      container.appendChild(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
+
+  function makeFieldLabel(text, className) {
+    var div = document.createElement('div');
+    div.className = className || 'step-field-label';
+    div.textContent = text;
+    return div;
+  }
+
+  function buildSimpleSections(step, ui) {
+    var frag = document.createDocumentFragment();
+
+    // 2. Энгийнээр
+    var leadCard = document.createElement('div');
+    leadCard.className = 'simple-lead-card';
+    leadCard.appendChild(makeFieldLabel(ui.labelSimple));
+    var leadP = document.createElement('p');
+    leadP.className = 'simple-lead-text';
+    appendTextWithGlossary(leadP, t(step.simple));
+    leadCard.appendChild(leadP);
+    frag.appendChild(leadCard);
+
+    // 3. Зүйрлэл
+    var analogyBox = document.createElement('div');
+    analogyBox.className = 'analogy-line';
+    analogyBox.appendChild(makeFieldLabel(ui.labelAnalogy));
+    var analogyP = document.createElement('p');
+    analogyP.className = 'analogy-text';
+    appendTextWithGlossary(analogyP, t(step.analogy));
+    analogyBox.appendChild(analogyP);
+    frag.appendChild(analogyBox);
+
+    // 4. Юу болж байна
+    var hapBox = document.createElement('div');
+    hapBox.className = 'detail-section';
+    hapBox.appendChild(makeFieldLabel(ui.labelHappening));
+    var hapP = document.createElement('p');
+    hapP.className = 'detail-happening';
+    appendTextWithGlossary(hapP, t(step.happening));
+    hapBox.appendChild(hapP);
+    frag.appendChild(hapBox);
+
+    // 5. Яагаад чухал вэ
+    var whyCard = document.createElement('div');
+    whyCard.className = 'insight-card insight-why';
+    var whyLabel = document.createElement('div');
+    whyLabel.className = 'insight-label';
+    var whyIcon = document.createElement('span');
+    whyIcon.className = 'insight-icon';
+    whyIcon.setAttribute('aria-hidden', 'true');
+    whyIcon.textContent = '!';
+    var whyTextLabel = document.createElement('span');
+    whyTextLabel.textContent = ui.whyHeading;
+    whyLabel.appendChild(whyIcon);
+    whyLabel.appendChild(whyTextLabel);
+    var whyP = document.createElement('p');
+    whyP.className = 'insight-text';
+    appendTextWithGlossary(whyP, t(step.simpleWhy));
+    whyCard.appendChild(whyLabel);
+    whyCard.appendChild(whyP);
+    frag.appendChild(whyCard);
+
+    // 6. Хэлэх өгүүлбэр
+    var quote = document.createElement('blockquote');
+    quote.className = 'speaker-script';
+    quote.appendChild(makeFieldLabel(ui.labelSay));
+    var sayP = document.createElement('p');
+    sayP.className = 'speaker-script-text';
+    appendTextWithGlossary(sayP, t(step.say));
+    quote.appendChild(sayP);
+    frag.appendChild(quote);
+
+    return frag;
+  }
+
+  function buildTechSections(step, ui) {
+    var frag = document.createDocumentFragment();
+
+    var sumP = document.createElement('p');
+    sumP.className = 'step-summary';
+    appendTextWithGlossary(sumP, t(step.summary));
+    frag.appendChild(sumP);
+
+    var detP = document.createElement('p');
+    detP.className = 'step-detail-body';
+    appendTextWithGlossary(detP, t(step.detail));
+    frag.appendChild(detP);
+
+    var whyCard = document.createElement('div');
+    whyCard.className = 'insight-card insight-why';
+    var whyLabel = document.createElement('div');
+    whyLabel.className = 'insight-label';
+    var whyIcon = document.createElement('span');
+    whyIcon.className = 'insight-icon';
+    whyIcon.setAttribute('aria-hidden', 'true');
+    whyIcon.textContent = '!';
+    var whyTextLabel = document.createElement('span');
+    whyTextLabel.textContent = ui.whyHeading;
+    whyLabel.appendChild(whyIcon);
+    whyLabel.appendChild(whyTextLabel);
+    var whyP = document.createElement('p');
+    whyP.className = 'insight-text';
+    appendTextWithGlossary(whyP, t(step.whyItMatters));
+    whyCard.appendChild(whyLabel);
+    whyCard.appendChild(whyP);
+    frag.appendChild(whyCard);
+
+    var termCard = document.createElement('div');
+    termCard.className = 'terminal-card';
+    var termHdr = document.createElement('div');
+    termHdr.className = 'terminal-header';
+    var dots = document.createElement('span');
+    dots.className = 'terminal-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    dots.appendChild(document.createElement('span'));
+    dots.appendChild(document.createElement('span'));
+    dots.appendChild(document.createElement('span'));
+    var termTitle = document.createElement('span');
+    termTitle.className = 'terminal-title';
+    termTitle.textContent = ui.terminalHeading;
+    termHdr.appendChild(dots);
+    termHdr.appendChild(termTitle);
+
+    var pre = document.createElement('pre');
+    pre.className = 'terminal-pre';
+    var code = document.createElement('code');
+    code.textContent = step.terminal || '';
+    pre.appendChild(code);
+
+    termCard.appendChild(termHdr);
+    termCard.appendChild(pre);
+    frag.appendChild(termCard);
+
+    return frag;
+  }
+
+  function renderModeButtons() {
+    var isSimple = state.detailMode !== 'tech';
+    els.modeSimple.classList.toggle('is-active', isSimple);
+    els.modeSimple.setAttribute('aria-pressed', String(isSimple));
+    els.modeTech.classList.toggle('is-active', !isSimple);
+    els.modeTech.setAttribute('aria-pressed', String(!isSimple));
+  }
+
+  function setDetailMode(newMode) {
+    var normalized = newMode === 'tech' ? 'tech' : 'simple';
+    if (state.detailMode === normalized) return;
+    state.detailMode = normalized;
+    syncLocationHash();
+    renderDetails();
+  }
+
   function renderDetails() {
+    closeGlossaryPopover(false);
+
     var ui = DATA.UI[state.lang];
     var lesson = currentLesson();
     var step = currentStep();
     var kind = (step.packet && step.packet.kind) || 'api';
+    var hasSimple = Boolean(step.simple && step.analogy && step.happening && step.simpleWhy && step.say);
+
+    renderModeButtons();
 
     els.lessonTitleInline.textContent = t(lesson.title);
     els.commandCode.textContent = lesson.command;
@@ -423,10 +763,36 @@
     els.detailRoute.textContent = routeText;
 
     els.detailTitle.textContent = (state.stepIndex + 1) + '. ' + t(step.title);
-    els.detailSummary.textContent = t(step.summary);
-    els.detailBody.textContent = t(step.detail);
-    els.detailWhy.textContent = t(step.whyItMatters);
-    els.detailTerminal.textContent = step.terminal || '';
+
+    var detailKey = lesson.id + ':' + state.stepIndex + ':' + state.detailMode;
+    var preserveCollapse = detailKey === lastRenderedDetailKey;
+    lastRenderedDetailKey = detailKey;
+
+    els.detailPrimarySlot.innerHTML = '';
+    els.detailSecondarySlot.innerHTML = '';
+
+    if (hasSimple) {
+      els.detailSecondaryCollapse.hidden = false;
+      if (state.detailMode === 'tech') {
+        els.detailPrimarySlot.appendChild(buildTechSections(step, ui));
+        els.detailSecondaryLabel.textContent = ui.simpleCollapseTitle;
+        els.detailSecondarySlot.appendChild(buildSimpleSections(step, ui));
+      } else {
+        els.detailPrimarySlot.appendChild(buildSimpleSections(step, ui));
+        els.detailSecondaryLabel.textContent = ui.techCollapseTitle;
+        els.detailSecondarySlot.appendChild(buildTechSections(step, ui));
+      }
+      if (!preserveCollapse) {
+        els.detailSecondaryCollapse.open = false;
+      }
+    } else {
+      els.detailPrimarySlot.appendChild(buildTechSections(step, ui));
+      els.detailSecondaryCollapse.hidden = true;
+      els.detailSecondaryCollapse.open = false;
+    }
+
+    els.analogyNote.hidden = !hasSimple;
+    els.analogyNote.textContent = ui.analogyNote;
   }
 
   function nodeDisplayName(nodeId) {
@@ -1216,8 +1582,48 @@
       });
     });
 
-    // Keyboard shortcuts on desktop: Space = play/pause, Left/Right = prev/next, R = reset
+    els.modeSimple.addEventListener('click', function () {
+      setDetailMode('simple');
+    });
+
+    els.modeTech.addEventListener('click', function () {
+      setDetailMode('tech');
+    });
+
+    els.glossaryPopoverClose.addEventListener('click', function () {
+      closeGlossaryPopover(true);
+    });
+
+    els.detailSecondaryCollapse.addEventListener('toggle', function () {
+      if (!els.detailSecondaryCollapse.open && activeGlossaryTrigger && els.detailSecondaryCollapse.contains(activeGlossaryTrigger)) {
+        closeGlossaryPopover(false);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      var termBtn = target && target.closest ? target.closest('.glossary-term') : null;
+      if (termBtn) {
+        var termKey = termBtn.getAttribute('data-term');
+        if (termKey) {
+          openGlossaryPopover(termKey, termBtn);
+        }
+        return;
+      }
+
+      if (!els.glossaryPopover.hidden && !els.glossaryPopover.contains(target)) {
+        closeGlossaryPopover(false);
+      }
+    });
+
+    // Keyboard shortcuts on desktop: Space = play/pause, Left/Right = prev/next, R = reset, Esc = close glossary
     global.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !els.glossaryPopover.hidden) {
+        e.preventDefault();
+        closeGlossaryPopover(true);
+        return;
+      }
+
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1253,6 +1659,7 @@
       relayoutTimer = global.requestAnimationFrame(function () {
         relayoutTimer = 0;
         renderDiagramGeometry();
+        positionGlossaryPopover();
       });
     }
 
@@ -1261,8 +1668,12 @@
       ro.observe(els.diagramWrap);
     }
     global.addEventListener('resize', scheduleRelayout);
+    global.addEventListener('scroll', positionGlossaryPopover, { passive: true, capture: true });
     global.addEventListener('orientationchange', function () {
-      global.setTimeout(renderDiagramGeometry, 60);
+      global.setTimeout(function () {
+        renderDiagramGeometry();
+        positionGlossaryPopover();
+      }, 60);
     });
 
     if (global.matchMedia) {

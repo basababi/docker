@@ -11,8 +11,20 @@
       diagramHeading: 'Архитектурын урсгал',
       detailsHeading: 'Алхмын дэлгэрэнгүй',
       eventsHeading: 'Үйл явдлын бүртгэл',
-      whyHeading: 'Яагаад чухал вэ?',
+      whyHeading: 'Яагаад чухал вэ',
       terminalHeading: 'Терминал гаралт',
+      modeGroupLabel: 'Тайлбарын горим',
+      modeSimple: 'Энгийн',
+      modeTech: 'Техникийн',
+      labelSimple: 'Энгийнээр',
+      labelAnalogy: 'Зүйрлэл',
+      labelHappening: 'Юу болж байна',
+      labelSay: 'Хэлэх өгүүлбэр',
+      techCollapseTitle: 'Техникийн дэлгэрэнгүй',
+      simpleCollapseTitle: 'Энгийн тайлбар',
+      analogyNote: 'Зүйрлэл нь ойлгоход туслах төдий, яг ижил биш.',
+      glossaryCloseLabel: 'Тайлбар хаах',
+      glossaryDialogSuffix: 'тайлбар',
       btnPrev: 'Өмнөх',
       btnPlay: 'Тоглуулах',
       btnPause: 'Түр зогсоох',
@@ -54,6 +66,18 @@
       eventsHeading: 'Event Log',
       whyHeading: 'Why It Matters',
       terminalHeading: 'Terminal Output',
+      modeGroupLabel: 'Explanation mode',
+      modeSimple: 'Simple',
+      modeTech: 'Technical',
+      labelSimple: 'In Short',
+      labelAnalogy: 'Analogy',
+      labelHappening: 'What Is Happening',
+      labelSay: 'Speaker Script',
+      techCollapseTitle: 'Technical Details',
+      simpleCollapseTitle: 'Simple Explanation',
+      analogyNote: 'This analogy is only an aid to understanding, not an exact match.',
+      glossaryCloseLabel: 'Close definition',
+      glossaryDialogSuffix: 'definition',
       btnPrev: 'Prev',
       btnPlay: 'Play',
       btnPause: 'Pause',
@@ -158,6 +182,53 @@
     ['volume', 'container']
   ];
 
+  var GLOSSARY = {
+    image: {
+      mn: 'Container үүсгэхэд ашигладаг програм, тохиргоо, файлуудыг агуулсан өөрчлөгддөггүй бэлэн загвар.',
+      en: 'A read-only template bundling an app, its dependencies, and files used to create containers.'
+    },
+    layer: {
+      mn: 'Image-ийг бүрдүүлж буй тусдаа, дахин ашиглах боломжтой read-only давхаргуудын нэг.',
+      en: 'One immutable, reusable filesystem slice stacked together to form an image.'
+    },
+    registry: {
+      mn: 'Docker Hub гэх мэт container image-үүдийг хадгалж, татах ба байршуулах нийтийн эсвэл хувийн сан.',
+      en: 'A remote store such as Docker Hub where container images are stored, pulled, and pushed.'
+    },
+    dockerd: {
+      mn: 'CLI-ийн хүсэлтийг хүлээн авч image, container, сүлжээ, хадгалалтыг удирддаг Docker-ийн үндсэн daemon процесс.',
+      en: 'The background Docker daemon that accepts CLI requests and manages images, containers, networks, and storage.'
+    },
+    containerd: {
+      mn: 'Image татах, container-ийн амьдралын мөчлөгийг удирдаж runc руу даалгадаг завсрын runtime үйлчилгээ.',
+      en: 'The core container runtime daemon that manages container lifecycles and delegates execution to runc.'
+    },
+    runc: {
+      mn: 'Linux kernel дээр тусгаарлалт үүсгэж container-ийн процессыг бодитоор эхлүүлдэг хөнгөн OCI хэрэгсэл.',
+      en: 'A lightweight OCI runtime CLI that configures Linux isolation and starts the container process.'
+    },
+    namespace: {
+      mn: 'Container-ийг өөрийн тусдаа процесс, сүлжээ, файлтай мэт харагдуулдаг Linux kernel-ийн тусгаарлалтын механизм.',
+      en: 'A Linux kernel isolation feature giving a container its own view of processes, networking, and mounts.'
+    },
+    cgroup: {
+      mn: 'Container хэр хэмжээний CPU, RAM зэрэг нөөц ашиглахыг хязгаарлаж хянадаг Linux kernel-ийн механизм.',
+      en: 'A Linux kernel mechanism that limits and accounts for resources like CPU and memory per container.'
+    },
+    bridge: {
+      mn: 'Хост доторх container-уудыг хооронд нь болон хосттой холбодог docker0 гэх мэт виртуал сүлжээний гүүр.',
+      en: 'A virtual network switch (like docker0) connecting containers to each other and to the host.'
+    },
+    'port mapping': {
+      mn: 'Хостын нэг port дээр ирсэн хүсэлтийг container-ийн дотоод port руу чиглүүлдэг сүлжээний дүрэм (-p HOST:CONTAINER).',
+      en: 'A forwarding rule (-p HOST:CONTAINER) that routes traffic from a host port to a container port.'
+    },
+    overlay2: {
+      mn: 'Олон read-only layer ба дээд read-write давхаргыг нэг файлын систем болгон нэгтгэж харуулдаг Docker-ийн storage driver.',
+      en: "Docker's storage driver that merges read-only image layers with a writable container layer into one view."
+    }
+  };
+
   var LESSONS = [
     {
       id: 'run',
@@ -171,6 +242,26 @@
           title: {
             mn: 'CLI ХҮСЭЛТ',
             en: 'CLI REQUEST'
+          },
+          simple: {
+            mn: 'Та command бичихэд docker CLI зөвхөн захиалга илгээнэ.',
+            en: 'When you run a command, the docker CLI only sends the order.'
+          },
+          analogy: {
+            mn: 'Захиалгын хуудсаа менежерт өгч байна.',
+            en: 'Handing your order slip to the manager.'
+          },
+          happening: {
+            mn: 'docker CLI өөрөө container ажиллуулдаггүй. Энэ нь "nginx:alpine-аас web нэртэй container үүсгэ, 8080 port нээ" гэсэн хүсэлтийг dockerd (Docker-ийн үндсэн ажилчин) руу илгээнэ.',
+            en: 'The docker CLI does not run containers itself. It sends the request to dockerd (Docker’s main worker) to create container "web" from nginx:alpine and open port 8080.'
+          },
+          simpleWhy: {
+            mn: 'Хүсэлт илгээгч ба гүйцэтгэгч тусдаа тул Docker-ийг алсаас ч удирдаж болдог.',
+            en: 'Because sender and worker are separate, you can control Docker remotely too.'
+          },
+          say: {
+            mn: '"docker command бол зөвхөн удирдлага. Жинхэнэ ажлыг dockerd хийдэг."',
+            en: '"The docker command is just the remote control. dockerd does the real work."'
           },
           summary: {
             mn: 'docker CLI command-ыг задалж, docker.sock-оор dockerd руу API хүсэлт илгээнэ (POST /containers/create).',
@@ -219,6 +310,26 @@
             mn: 'IMAGE ШАЛГАХ',
             en: 'LOCAL IMAGE CHECK'
           },
+          simple: {
+            mn: 'dockerd өөрийн агуулахад nginx:alpine байгаа эсэхийг хардаг.',
+            en: 'dockerd checks if nginx:alpine is already in local storage.'
+          },
+          analogy: {
+            mn: 'Менежер хөргөгчөө нээж жор, түүхий эд байгаа эсэхийг шалгана.',
+            en: 'The manager opens the fridge to check for the recipe and ingredients.'
+          },
+          happening: {
+            mn: 'dockerd локал image-ийн сангаасаа (компьютер дээр хадгалсан загварууд) nginx:alpine хайна. Одоогоор олдохгүй байна.',
+            en: 'dockerd searches the local image store (templates saved on your computer) for nginx:alpine. Nothing matches yet.'
+          },
+          simpleWhy: {
+            mn: 'Image локал дээр байвал татахгүй тул дараагийн удаа container хоромхон зуур асна.',
+            en: 'If the image is local, Docker skips downloading and starts the container instantly.'
+          },
+          say: {
+            mn: '"Эхлээд өөрийн компьютер дээрх image-ээс хайдаг, байхгүй бол гаднаас татна."',
+            en: '"It checks local images first, and only downloads if missing."'
+          },
           summary: {
             mn: 'dockerd image локал дээр байгаа эсэхийг шалгана. nginx:alpine олдсонгүй.',
             en: 'dockerd checks the local image store. nginx:alpine is not found locally.'
@@ -263,6 +374,26 @@
           title: {
             mn: 'REGISTRY-ЭЭС ТАТАХ',
             en: 'PULL FROM REGISTRY'
+          },
+          simple: {
+            mn: 'Байхгүй image-ийг Docker Hub-аас 7 хэсгээр нь татна.',
+            en: 'Downloads the missing image from Docker Hub in 7 parts.'
+          },
+          analogy: {
+            mn: 'Нийлүүлэгчээс жор болон түүхий эдийг хэсэг хэсгээр нь авчирна.',
+            en: 'Bringing recipe and ingredients in pieces from the supplier.'
+          },
+          happening: {
+            mn: 'dockerd Docker Hub (registry: image-ийн нийтийн сан) руу очиж image-ийн manifest-ийг уншина. Image нь нэг том файл биш, 7 layer (давхарга) бүхий. Layer бүрийг тусад нь татна.',
+            en: 'dockerd goes to Docker Hub (registry: public image store) and reads the image manifest. The image is not one big file, it has 7 layer slices downloaded separately.'
+          },
+          simpleWhy: {
+            mn: 'Өмнө татсан layer-ийг дахин татдаггүй тул хурдан, диск хэмнэнэ.',
+            en: 'Already downloaded layers are reused, saving both time and disk space.'
+          },
+          say: {
+            mn: '"Image бол нэг файл биш, давхаргуудын багц. Аль хэдийн байгаа давхаргыг дахин татдаггүй."',
+            en: '"An image is not one file, it is a stack of layers. Existing layers are never downloaded twice."'
           },
           summary: {
             mn: 'dockerd Docker Hub-аас image-ийн manifest болон layer-уудыг татна (7 layer).',
@@ -329,6 +460,26 @@
             mn: 'LAYER ЗАДЛАХ',
             en: 'UNPACK LAYERS'
           },
+          simple: {
+            mn: 'Давхаргуудыг дарааллаар нь овоолж нэг бүхэл болгоно.',
+            en: 'Stacks the layers in order into one unified view.'
+          },
+          analogy: {
+            mn: 'Түүхий эдийг тавиур дээр дарааллаар нь байрлуулна.',
+            en: 'Placing the ingredients in order on the kitchen shelf.'
+          },
+          happening: {
+            mn: 'Layer-ууд overlay2 (давхаргуудыг нэг файлын систем шиг харуулдаг Docker-ийн механизм) дээр зөвхөн унших (read-only) төлөвтэй байрлана. Дээр нь container-д зориулсан бичигдэх давхарга нэмэгдэнэ.',
+            en: 'Each layer is placed read-only on overlay2 (Docker’s mechanism showing layers as one filesystem). A writable layer for the container is added on top.'
+          },
+          simpleWhy: {
+            mn: 'Image өөрчлөгддөггүй тул нэг image-ээс олон container хамт асаж болно.',
+            en: 'Because the image never changes, many containers can safely share it.'
+          },
+          say: {
+            mn: '"Image-ийн давхарга унших зөвхөн, container өөрийн бичигдэх давхаргатай."',
+            en: '"Image layers are read-only; each container gets its own writable top layer."'
+          },
           summary: {
             mn: 'Layer-ууд overlay2 файлын системд read-only давхарга болж байрлана.',
             en: 'Layers are unpacked into the overlay2 filesystem as read-only layers.'
@@ -374,6 +525,26 @@
           title: {
             mn: 'CONTAINER ҮҮСГЭХ',
             en: 'CREATE & START CONTAINER'
+          },
+          simple: {
+            mn: 'Container бол тусгаарлагдсан тусдаа процесс.',
+            en: 'A container is an isolated standalone process.'
+          },
+          analogy: {
+            mn: 'Тогооч өөрийн тусдаа тогооны булан бэлдэж хоолыг эхлүүлнэ.',
+            en: 'The chef prepares a separate kitchen station and starts cooking.'
+          },
+          happening: {
+            mn: 'dockerd containerd-д даалгана. runc нь namespace (өөрийн процесс, сүлжээ, файл харуулдаг тусгаарлалт) болон cgroup (CPU, RAM-ийн дээд хэмжээ) үүсгэж nginx процессыг эхлүүлнэ.',
+            en: 'dockerd delegates to containerd. runc creates a namespace (isolation for its own processes, network, and files) and cgroup (CPU and RAM limits), then starts nginx.'
+          },
+          simpleWhy: {
+            mn: 'Container нь тусдаа компьютер (VM) биш, хостын kernel-ийг хуваалцдаг тул хөнгөн, хурдан.',
+            en: 'It shares the host kernel instead of booting a VM, keeping it light and fast.'
+          },
+          say: {
+            mn: '"Container бол жижиг виртуал машин биш, тусгаарласан хүрээлэлд ажиллаж буй нэг процесс."',
+            en: '"A container is not a tiny virtual machine; it is one process inside an isolated boundary."'
           },
           summary: {
             mn: 'dockerd containerd-д даалгана, runc namespace болон cgroup үүсгэж container-ийн процессыг эхлүүлнэ.',
@@ -435,6 +606,26 @@
             mn: 'СҮЛЖЭЭ, PORT',
             en: 'NETWORK & PORT MAP'
           },
+          simple: {
+            mn: 'Container хаяг авч, 8080 цонх нь 80 руу холбогдоно.',
+            en: 'The container gets an address, linking window 8080 to 80.'
+          },
+          analogy: {
+            mn: 'Хоолонд хаяг өгч, хүргэлтийн цонхыг нээнэ.',
+            en: 'Giving the dish a station address and opening the delivery window.'
+          },
+          happening: {
+            mn: 'Container docker0 bridge сүлжээнд холбогдож өөрийн IP хаяг авна. -p 8080:80 нь "хостын 8080 port-д ирсэн хүсэлтийг container-ийн 80 port руу дамжуул" гэсэн дүрэм (port mapping).',
+            en: 'The container joins the docker0 bridge network and gets its own IP address. -p 8080:80 is a rule forwarding requests from host port 8080 to container port 80 (port mapping).'
+          },
+          simpleWhy: {
+            mn: 'Port нээхгүй бол container дотор ажиллаж байсан ч гаднаас хандаж болохгүй.',
+            en: 'Without opening a port, a running container cannot be reached from outside.'
+          },
+          say: {
+            mn: '"Зүүн тал нь хост, баруун тал нь container доторх port."',
+            en: '"Left side is the host port; right side is the port inside the container."'
+          },
           summary: {
             mn: 'Container docker0 bridge сүлжээнд холбогдож IP авна. Хостын 8080 нь container-ийн 80 руу чиглэнэ.',
             en: 'Container joins the docker0 bridge network and gets an IP. Host port 8080 forwards to container port 80.'
@@ -480,6 +671,26 @@
           title: {
             mn: 'АЖИЛЛАЖ БАЙНА',
             en: 'RUNNING & SERVING'
+          },
+          simple: {
+            mn: 'Container ажиллаж, браузераар хандах боломжтой боллоо.',
+            en: 'The container is running and reachable from your browser.'
+          },
+          analogy: {
+            mn: 'Хоол бэлэн, захиалгын дугаар гарлаа.',
+            en: 'The dish is ready and your order number is printed.'
+          },
+          happening: {
+            mn: 'CLI container ID хэвлэнэ. -d гэсэн тул terminal тэр даруй чөлөөлөгдөнө. localhost:8080 руу хандахад nginx-ийн хуудас гарна.',
+            en: 'The CLI prints the container ID. Because of -d, the terminal frees up right away. Opening localhost:8080 returns the nginx page.'
+          },
+          simpleWhy: {
+            mn: 'Container нь доторх үндсэн процесс ажиллаж байх хүртэл амьд, процесс дуусвал container зогсоно.',
+            en: 'A container lives as long as its main process runs; when it exits, the container stops.'
+          },
+          say: {
+            mn: '"docker run гэдэг нь татах, үүсгэх, асаах гурвыг нэг дор хийдэг."',
+            en: '"docker run does all three at once: pull, create, and start."'
           },
           summary: {
             mn: 'CLI container ID-г хэвлэнэ. curl localhost:8080 нь nginx-ийн хуудсыг буцаана.',
@@ -545,6 +756,7 @@
     UI: UI,
     NODES: NODES,
     LINKS: LINKS,
+    GLOSSARY: GLOSSARY,
     LESSONS: LESSONS
   };
 })(window);

@@ -173,33 +173,31 @@
           <span class="step-badge" id="step-badge">1 / 7</span>
         </div>
 
+        <div class="mode-toggle-wrap">
+          <div class="mode-toggle" role="group" aria-label="Тайлбарын горим" id="mode-toggle-group">
+            <button type="button" id="mode-simple" class="mode-btn is-active" data-mode="simple" aria-pressed="true">Энгийн</button>
+            <button type="button" id="mode-tech" class="mode-btn" data-mode="tech" aria-pressed="false">Техникийн</button>
+          </div>
+        </div>
+
         <div class="step-live-region" aria-live="polite" aria-atomic="true">
           <div class="step-status-row">
             <span class="packet-kind-badge" id="detail-kind-badge">API</span>
             <span class="step-route" id="detail-route">CLI → dockerd</span>
           </div>
           <h3 class="step-title" id="detail-title"></h3>
-          <p class="step-summary" id="detail-summary"></p>
-          <p class="step-detail-body" id="detail-body"></p>
+          <div id="detail-primary-slot" class="detail-slot"></div>
         </div>
 
-        <div class="insight-card insight-why">
-          <div class="insight-label">
-            <span class="insight-icon" aria-hidden="true">!</span>
-            <span id="why-heading">Яагаад чухал вэ?</span>
-          </div>
-          <p class="insight-text" id="detail-why"></p>
-        </div>
+        <details class="tech-collapse" id="detail-secondary-collapse">
+          <summary class="tech-collapse-summary" id="detail-secondary-summary">
+            <span id="detail-secondary-label">Техникийн дэлгэрэнгүй</span>
+            <span class="tech-collapse-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="tech-collapse-body" id="detail-secondary-slot"></div>
+        </details>
 
-        <div class="terminal-card">
-          <div class="terminal-header">
-            <span class="terminal-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-            <span class="terminal-title" id="terminal-heading">Терминал гаралт</span>
-          </div>
-          <pre class="terminal-pre"><code id="detail-terminal"></code></pre>
-        </div>
+        <p class="analogy-note" id="analogy-note">Зүйрлэл нь ойлгоход туслах төдий, яг ижил биш.</p>
       </aside>
 
       <section class="panel events-panel" aria-labelledby="events-heading">
@@ -226,6 +224,22 @@
         </div>
       </section>
     </div>
+  </div>
+
+  <div
+    id="glossary-popover"
+    class="glossary-popover"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="glossary-popover-term"
+    tabindex="-1"
+    hidden
+  >
+    <div class="glossary-popover-header">
+      <span id="glossary-popover-term" class="glossary-popover-term"></span>
+      <button type="button" id="glossary-popover-close" class="glossary-popover-close" aria-label="Тайлбар хаах">×</button>
+    </div>
+    <p id="glossary-popover-body" class="glossary-popover-body"></p>
   </div>
 </body>
 </html>
